@@ -1,0 +1,4 @@
+node_modules/
+messenger.db
+public/uploads/*
+!public/uploads/.gitkeep

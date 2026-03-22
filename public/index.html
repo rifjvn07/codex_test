@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashChat - Messenger</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ═══ AUTH SCREEN ═══ -->
+  <div id="authScreen" class="auth-container">
+    <div class="auth-card">
+      <div class="logo">💬</div>
+      <h1>FlashChat</h1>
+      <p class="subtitle">빠르고 안전한 실시간 메신저</p>
+
+      <div id="authError" class="auth-error"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label>아이디</label>
+          <input type="text" id="loginUsername" placeholder="아이디를 입력하세요" required>
+        </div>
+        <div class="form-group">
+          <label>비밀번호</label>
+          <input type="password" id="loginPassword" placeholder="비밀번호를 입력하세요" required>
+        </div>
+        <button type="submit" class="btn btn-primary">로그인</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" style="display:none;">
+        <div class="form-group">
+          <label>아이디</label>
+          <input type="text" id="regUsername" placeholder="아이디를 입력하세요" required>
+        </div>
+        <div class="form-group">
+          <label>표시 이름</label>
+          <input type="text" id="regDisplayName" placeholder="표시할 이름을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label>비밀번호</label>
+          <input type="password" id="regPassword" placeholder="비밀번호를 입력하세요" required>
+        </div>
+        <button type="submit" class="btn btn-primary">회원가입</button>
+      </form>
+
+      <div class="auth-switch">
+        <span id="switchToRegister">계정이 없으신가요? <a>회원가입</a></span>
+        <span id="switchToLogin" style="display:none;">이미 계정이 있으신가요? <a>로그인</a></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN APP ═══ -->
+  <div id="appContainer" class="app-container">
+
+    <!-- ─── SIDEBAR ─── -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h2>💬 FlashChat</h2>
+        <div class="user-info">
+          <span class="online-dot"></span>
+          <span id="currentUserName"></span>
+          <button class="btn btn-icon" id="logoutBtn" style="padding:4px 10px;font-size:12px;">로그아웃</button>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-icon" id="newDmBtn">✉️ 1:1 채팅</button>
+        <button class="btn btn-icon" id="newGroupBtn">👥 그룹 만들기</button>
+      </div>
+
+      <div class="room-list" id="roomList"></div>
+    </div>
+
+    <!-- ─── CHAT AREA ─── -->
+    <div class="chat-area" id="chatArea">
+      <div class="chat-placeholder" id="chatPlaceholder">
+        <div class="icon">💬</div>
+        <h3>채팅방을 선택하세요</h3>
+        <p>왼쪽 목록에서 채팅방을 선택하거나 새 채팅을 시작하세요</p>
+      </div>
+
+      <div id="chatView" style="display:none;flex:1;display:flex;flex-direction:column;">
+        <div class="chat-header" id="chatHeader">
+          <div class="chat-header-info">
+            <button class="btn btn-icon" id="backBtn" style="display:none;padding:4px 10px;">←</button>
+            <div>
+              <h3 id="chatRoomName"></h3>
+              <div class="status" id="chatRoomStatus"></div>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <button class="btn btn-icon" id="membersBtn">👤 멤버</button>
+            <button class="btn btn-icon" id="inviteBtn">➕ 초대</button>
+          </div>
+        </div>
+
+        <div class="messages-container" id="messagesContainer"></div>
+
+        <div class="typing-indicator" id="typingIndicator"></div>
+
+        <div class="chat-input-area">
+          <button class="file-btn" id="fileBtn" title="파일 첨부">📎</button>
+          <input type="file" id="fileInput" style="display:none;" accept="image/*,.pdf,.doc,.docx,.txt,.zip">
+          <div class="input-wrapper">
+            <textarea id="messageInput" placeholder="메시지를 입력하세요..." rows="1"></textarea>
+          </div>
+          <button class="send-btn" id="sendBtn" title="전송">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NEW DM MODAL ═══ -->
+  <div class="modal-overlay" id="dmModal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeDmModal()">&times;</button>
+      <h3>✉️ 새 1:1 채팅</h3>
+      <input type="text" class="user-search-input" id="dmSearchInput" placeholder="유저를 검색하세요...">
+      <div class="user-search-results" id="dmSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- ═══ NEW GROUP MODAL ═══ -->
+  <div class="modal-overlay" id="groupModal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeGroupModal()">&times;</button>
+      <h3>👥 새 그룹 채팅</h3>
+      <div class="form-group">
+        <label>그룹 이름</label>
+        <input type="text" class="user-search-input" id="groupName" placeholder="그룹 이름을 입력하세요">
+      </div>
+      <label style="font-size:13px;font-weight:600;margin-bottom:6px;display:block;">멤버 추가</label>
+      <input type="text" class="user-search-input" id="groupSearchInput" placeholder="유저를 검색하세요...">
+      <div class="selected-users" id="selectedUsers"></div>
+      <div class="user-search-results" id="groupSearchResults"></div>
+      <button class="btn btn-primary" id="createGroupBtn" style="margin-top:16px;">그룹 만들기</button>
+    </div>
+  </div>
+
+  <!-- ═══ MEMBERS MODAL ═══ -->
+  <div class="modal-overlay" id="membersModal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeMembersModal()">&times;</button>
+      <h3>👤 채팅방 멤버</h3>
+      <div id="membersList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ INVITE MODAL ═══ -->
+  <div class="modal-overlay" id="inviteModal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeInviteModal()">&times;</button>
+      <h3>➕ 멤버 초대</h3>
+      <input type="text" class="user-search-input" id="inviteSearchInput" placeholder="유저를 검색하세요...">
+      <div class="user-search-results" id="inviteSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- ═══ IMAGE VIEWER ═══ -->
+  <div class="image-viewer" id="imageViewer" onclick="this.classList.remove('active')">
+    <img id="viewerImage" src="">
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
