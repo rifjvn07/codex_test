@@ -1,4 +1,6 @@
 node_modules/
 messenger.db
+messenger.db-shm
+messenger.db-wal
 public/uploads/*
 !public/uploads/.gitkeep
